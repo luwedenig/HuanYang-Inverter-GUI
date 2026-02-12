@@ -1,0 +1,173 @@
+Code,Funktion,Set Range & Function Explanation,Factory Setting
+PD000,Parameter Lock,0: Invalid 1: Valid,0
+PD001,Source of Run Commands,0: Oper.  1: Ext. terminal  2: Comm. port,2
+PD002,Source of Operating Frequency,0: Board  1: potentiometer 2: Comm. port,2
+PD003,Main Frequency,0.00-400.00 Hz,400.00
+PD004,Base Frequency,0.01-400.00 Hz,400.00
+PD005,Max Operating Frequency,50.00-400.00 Hz,400.00
+PD006,Intermediate Frequency,0.01-400.00 Hz,2.50
+PD007,Min. Frequency,0.01-20.00 Hz,0.50
+PD008,Max. Voltage,0.1V-***,220
+PD009,Intermediate Voltage,0.1V-***,13
+PD010,Min. Voltage,0.1-50.0V,6.5
+PD011,Frequency Lower Limit,0.00-400.00 Hz,0
+PD012,Reserved,, 
+PD013,Parameter Reset,00-10: Restore factory setting,00
+PD014,Accel. Time 1,0.1-6500.0S,20
+PD015,Decel. Time 1,0.1-6500.0S,20
+PD016,Accel. Time 2,0.1-6500.0S,20
+PD017,Decel. Time 2,0.1-6500.0S,20
+PD018,Accel. Time 3,0.1-6500.0S,40
+PD019,Decel. Time 3,0.1-6500.0S,40
+PD020,Accel. Time 4,0.1-6500.0S,80
+PD021,Decel. Time 4,0.1-6500.0S,80
+PD022,Reserved,, 
+PD023,Rev. Rotation Select,0: Rev forbidden; 1: Rev Run Enable,1
+PD024,STOP key select,0: STOP Invalid; 1: STOP Valid,1
+PD025,Starting Mode,0: from Starting Freq.  1: Freq track start,0
+PD026,Stopping Mode,0: Decelerating stop  1: Coasting stop,0
+PD027,Starting Frequency,0.1-10.0 Hz,0.5
+PD028,Stopping Frequency,0.1-10.0 Hz,0.5
+PD029,Braking time at start,0-25.0,0.0
+PD030,Braking time at stop,0-25.0,0.0
+PD031,DC Braking level,0.0-20.0%,2.0
+PD032,Frequency track time,0.1-20.0S,5.0
+PD033,Current level for freq track,0.0-200.0S,150.0
+PD034,Voltage rise time during freq track,0.1-10S,0.5
+PD035-040,Reserved,,
+PD041,Carrier frequency,0-15,8
+PD042,Jogging Frequency,0.00-400.00Hz,5.00
+PD043,S-Curve Time,0-6500S,0
+PD044,FOR (D1),0-32 (view manual) ,02
+PD045,REV (D2),same as PD044,03
+PD046,RST (D3),same as PD044,14
+PD047,SPH (D4),same as PD044,22
+PD048,SPL (D5),same as PD044,23
+PD049,SPM (D6),same as PD044,24
+PD050,Y1 Output,0-32 (view manual),01
+PD051,Y2 Output,same as PD050,05
+PD052,Terminals of FA/FB/FC, same as PD050,03
+PD053,Terminals of KA/KB, same as PD050,*
+PD054,VO Output,Output of digital frequency signals 0-7,0
+PD055,VO Analog output Gain,0.0-100.0%,100
+PD056,Skip Frequency 1,0.00-400.00 Hz,0.00
+PD057,Skip Frequency 2,0.00-400.00 Hz,0.00
+PD058,Skip Frequency 3,0.00-400.00 Hz,0.00
+PD059,Skip Frequency Range,0.10-10.00,0.50
+PD060,Uniform Frequency 1,0.00-400.00 Hz,0.00
+PD061,Uniform Frequency 2,0.00-400.00 Hz,0.00
+PD062,Uniform Frequency Range,0.10-10.00 Hz,0.50
+PD063,Timer 1 time,0-10.0,0.1
+PD064,Timer 2 time,0-100,1
+PD065,Counting value set,00-65500,00
+PD066,Intermediate Counter,0-65500,0
+PD067-069,Reserved,,
+PD070,Analog Input,0-4 (view manual),0
+PD071,Analog Filtering Constant,0-50,20
+PD072,Lower Analog Frequency,0.00-400.00 Hz,50.00
+PD073,Higher Analog Frequency,0.00-400.00 Hz,0
+PD074,Bias Direction at Higher Freq,0: Positive 1: Negative direction,0
+PD075,Bias Direction at Lower Freq,0: Positive 1: Negative direction,0
+PD076,Analog Negative Bias Reverse,0: Not allowable 1: Allowable,0
+PD077,Up/Down Function,0: Not memorized 1: Memorized,0
+PD078,Up/Down Speed,0: 0.01 Hz; 1: 0.1 Hz,0
+PD079,Reserved,,
+PD080,PLC Operation,0-5 (view manual),0
+PD081,Internal Control Multi-speeds Operation,0-3 (view manual),0
+PD082,PLC Before 8 speeds Running Direction,0-255 (0: For 1: Rev),0
+PD083,PLC After 8 speeds Running Direction,0-255 (0: For 1: Rev),0
+PD084,Before 8 speeds PLC Ramp Time,0-65535,0
+PD085,After 8 speeds PLC Ramp Time,0-65535,0
+PD086,Frequency 2,0.00-400.00 Hz,15.00
+PD087,Frequency 3,0.00-400.00 Hz,20.00
+PD088,Frequency 4,0.00-400.00 Hz,25.00
+PD089,Frequency 5,0.00-400.00 Hz,30.00
+PD090,Frequency 6,0.00-400.00 Hz,35.00
+PD091,Frequency 7,0.00-400.00 Hz,40.00
+PD092,Frequency 8,0.00-400.00 Hz,0.50
+PD093,Frequency 9,0.00-400.00 Hz,10.00
+PD094,Frequency 10,0.00-400.00 Hz,15.00
+PD095,Frequency 11,0.00-400.00 Hz,20.00
+PD096,Frequency 12,0.00-400.00 Hz,25.00
+PD097,Frequency 13,0.00-400.00 Hz,30.00
+PD098,Frequency 14,0.00-400.00 Hz,35.00
+PD099,Frequency 15,0.00-400.00 Hz,40.00
+PD100,Frequency 16,0.00-400.00 Hz,45.00
+PD101,Timer 1,0.0-6500.0S,10.0
+PD102,Timer 2,0.0-6500.0S,10.0
+PD103,Timer 3,0.0-6500.0S,0.0
+PD104,Timer 4,0.0-6500.0S,0.0
+PD105,Timer 5,0.0-6500.0S,0.0
+PD106,Timer 6,0.0-6500.0S,0.0
+PD107,Timer 7,0.0-6500.0S,0.0
+PD108,Timer 8,0.0-6500.0S,0.0
+PD109,Timer 9,0.0-6500.0S,0.0
+PD110,Timer 10,0.0-6500.0S,0.0
+PD111,Timer 11,0.0-6500.0S,0.0
+PD112,Timer 12,0.0-6500.0S,0.0
+PD113,Timer 13,0.0-6500.0S,0.0
+PD114,Timer 14,0.0-6500.0S,0.0
+PD115,Timer 15,0.0-6500.0S,0.0
+PD116,Timer 16,0.0-6500.0S,0.0
+PD117,AutoPLC Memory Function,0-1,0
+PD118,Over-voltage Stall Prevention,0-1,1
+PD119,Stall Prevention Level at Accel.,0-200,150
+PD120,Stall Prevention Level at Constant Speed,0-200,0
+PD121,Decel Time (Stall Prevention at const. Speed),0.1-25.5,5
+PD122,Stall Prevention Level at Decel.,0-200,150
+PD123,Over-torque Detect Mode,0-3,0
+PD124,Over-torque Detect Level,0-200,0
+PD125,Over-torque Detect Time,0.1-20.0,1.0
+PD126,Pulse Counter Memory,0-1,0
+PD127-129,Reserved,, 
+PD130,Number of Auxiliary Pump,0-2,0
+PD131,Continuous Operating Time of Aux. Pumps,1-9000min,60
+PD132,Interlocking Time of Aux. Pumps,1-250s,5s
+PD133,High Speed Running Time,1-250s,60s
+PD134,Low Speed Running Time,1-250s,60s
+PD135,Stopping Voltage Level,1-150%,95%
+PD136,Lasting Time of Stopping Voltage Level,1-250s,30s
+PD137,Wakeup Level,1-150%,80%
+PD138,Sleep Frequency,0.00-400.0,20.00
+PD139,Lasting Time of Sleep Frequency,1-250s,20s
+PD140,Reserved,,
+PD141,Rated Motor Voltage,Set according to Motor nameplate,*
+PD142,Rated Motor Current,Set according to Motor nameplate,*
+PD143,Motor pole number.,0210,04
+PD144,Rated Motor Revolution,009999,1440
+PD145,Auto Torque Compensation,2.0-10.0,2.0
+PD146,Motor no-load current,0100,40
+PD147,Motor slip compensation,0.0-100,0.0
+PD148-149,Reserved,,
+PD150,Auto Voltage Regulation,0-1,1
+PD151,Auto Energy Saving,0-20,0
+PD152,Fault Restart Time,0.2-25,1
+PD153,Restart after Instantaneous Stop,0: Invalid 1: Frequency track,0
+PD154,Allowable Power-Breakdown Time,0.1-5.0S,0.5
+PD155,Number of Abnormal Restart,0-10,00
+PD156,Proportional Constant (P),0.0-1000.00%,100%
+PD157,Integral Time (I),0.1-3600.0S,5.0
+PD158,Differential Time (D),0.01-10.00S,0
+PD159,Target value,0.0-100.0% ,0
+PD160,Target value select,0: Oper. set 1: ext. terminals (0-10V) ,0
+PD161,PID upper limit,0-100%,100%
+PD162,PID lower limit,0-100%,0%
+PD163,Communication Addresses,0-250,0
+PD164,Communication Baud Rate,0-3,1
+PD165,Communication Data Method,0-5,0
+PD166-169,Reserved,,
+PD170,Display Items,0-5,0
+PD171,Display Items Open,0-15,0
+PD172,Fault Clear,00 10 (01 for Fault Clear),*
+PD173,Voltage Rating of Inverter,Set according to the model,*
+PD174,Rated Current of Inverter,Set according to the model,*
+PD175,Inverter Model,,*
+PD176,Inverter Frequency Standard,0: 50Hz  1: 60Hz,0
+PD177,Fault Record 1,Note: Means no fault record.,*
+PD178,Fault Record 2, same as PD177 ,-
+PD179,Fault Record 3,same as PD177,-
+PD180,Fault Record 4,same as PD177,-
+PD181,Software Version,,-
+PD182,Manufacture Date,Year / Month / Week,*
+PD183,Serial No.,,*
+PD184-250,Reserved,,
