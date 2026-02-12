@@ -38,6 +38,9 @@ def write_speed(dev, val):
 
 def write_direction(dev, val):
     ''' function for changing (alternating) set direction, starting with 0 (forward)'''
+    if dev is None:
+        print("Did not write direction change, since no connection is available.")
+        return
     print('write dir: {}'.format(val))
     if val=='forward':
         dev.write_control_data(int(0x00)) # direction flag
@@ -45,6 +48,9 @@ def write_direction(dev, val):
         dev.write_control_data(int(0x10)) # direction flag
         
 def write_start_stop(dev, val, mode, dire):
+    if dev is None:
+        print("Did not write start/stop command, since no connection is available.")
+        return
     if val: 
         if dire=="backward":
             print('Starting (backward direction)')
@@ -85,6 +91,8 @@ def write_ad_time(dev, t_acc, t_dec):
 
 
 def read_curve_file(filename):
+    header = None
+    content = None
     try:
         with open(filename, mode="r", newline="") as f:
             input = list(csv.reader(f))
@@ -99,7 +107,6 @@ def read_curve_file(filename):
 
     except Exception as e:
         print(f"Could not load file: {e}")
-        #header, content = None, None
 
     return header, content
     

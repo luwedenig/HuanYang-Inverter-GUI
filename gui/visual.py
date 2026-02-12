@@ -1,8 +1,8 @@
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, filedialog
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
-import sys, time
+import sys, time, threading
 from datetime import datetime
 
 from gui.external import *
@@ -46,6 +46,7 @@ class InverterApp:
         self.opr_state = tk.BooleanVar(value=False) # boolean state of operation (stopped or running)
         self.stop_mode_state = tk.StringVar(value=stop_mode_list[0]) # string of stop behaviour
         self.param_number_var=tk.IntVar(value=5) # int of parameter change entries
+        self.speed_write_after_id = None # scheduling id for speed write delay
 
         # init measurement parameters
         self.measuring = False
@@ -149,15 +150,9 @@ class InverterApp:
         self.speedcon_frame.grid(row=1, column=0, rowspan=2, columnspan=2, padx=5, pady=5, sticky="nswe")  
         self.speedcon_frame.config(borderwidth=5,relief="solid")     
 
-        def speed_change_delay(self):
-            if hasattr(self, 'speed_write_after_id') and self.speed_write_after_id:
-                self.speedcon_frame.after_cancel(self.speed_write_after_id)
-            # set delay for speed writing of 50 ms, to reduce connection
-            self.speed_write_after_id = self.speedcon_frame.after(50, lambda: capp.write_speed(self.dev, self.speed_var.get()))          
-
         # place slider for speed scaling
         self.speed_scale = tk.Scale(self.speedcon_frame, from_=0, to=400, orient='horizontal', length=400, tickinterval=25, label='speed in rpm', showvalue=0,
-                                     variable=self.speed_var, command=lambda event: speed_change_delay(self))
+                                     variable=self.speed_var, command=lambda event: self.speed_change_delay())
         self.speed_scale.grid(row=1, column=0, columnspan=2, padx=10, pady=5, sticky='nswe')
         self.speedcon_frame.grid_columnconfigure(0, weight=1)
 
@@ -169,34 +164,14 @@ class InverterApp:
         self.set_s_button.grid(row=2,column=1,padx=5,pady=5,sticky='w')
         self.speed_entry.bind('<Return>', lambda event: self.confirm_speed_entry()) 
 
-        def select_curve_file():
-            filetypes = (('csv files', '*.csv'),('text files', '*.txt'))
-            filename_full = tk.filedialog.askopenfilename(title='TITLE', initialdir='./data/', filetypes=filetypes)
-            filename_list = filename_full.split("/")
-            self.curve_file_name.set( filename_full)
-            self.curve_short_name.set( "/".join(filename_list[-3:]) )
-
-        def run_curve_file():
-            if self.curve_file_name.get() == "-":
-                print("No file selected, no curve run started.")
-                return
-            
-            header, content = capp.read_curve_file(self.curve_file_name.get())
-            if content[0] != [0.0, 0.0]: print("Curve does not start at 0, 0. Might lead to irregularities.")
-
-            print(header)
-            print(content)
-
-            capp.run_curve(self.dev, content)
-
         # place file selection widgets
         self.curve_file_frame = ttk.Frame(tab)
         self.curve_file_frame.grid(row=3, column=0, columnspan=2, padx=5, pady=5, sticky="nswe")  
-        self.curve_file_btn = ttk.Button(self.curve_file_frame, text= "select curve file" , command=lambda: select_curve_file())
+        self.curve_file_btn = ttk.Button(self.curve_file_frame, text= "select curve file" , command=lambda: self._select_curve_file())
         self.curve_file_btn.grid(row=0, column=0, padx=5, pady=5, sticky='w')
         self.curve_file_label = ttk.Label(self.curve_file_frame, textvariable=self.curve_short_name, justify="right")
         self.curve_file_label.grid(row=0, column=1, padx=5, pady=5, sticky='w')
-        self.curve_start_btn = ttk.Button(self.curve_file_frame, text= "activate", command= lambda: run_curve_file())
+        self.curve_start_btn = ttk.Button(self.curve_file_frame, text= "activate", command= lambda: self._run_curve_file())
         self.curve_start_btn.grid(row=0, column=2, padx=5, pady=5, sticky='e')
         self.curve_file_frame.grid_columnconfigure(0, weight=1)
 
@@ -213,10 +188,10 @@ class InverterApp:
 
         # place label and set button for accel/decel entries
         ttk.Label(self.timing_frame, text="Accel./Decel. time in s").grid(row=0, column=0, padx=5, pady=5, sticky='w')
-        self.set_t_button = ttk.Button(self.timing_frame, text='set', command=lambda: capp.write_ad_time(self.dev, self.accel_t_var.get(), self.decel_t_var.get()) )
+        self.set_t_button = ttk.Button(self.timing_frame, text='set', command=lambda: self._write_ad_time() )
         self.set_t_button.grid(row=0,column=3, padx=5, pady=5, sticky='e')
-        self.accel_entry.bind('<Return>',lambda event: capp.write_ad_time(self.dev, self.accel_t_var.get(), self.decel_t_var.get()))
-        self.decel_entry.bind('<Return>',lambda event: capp.write_ad_time(self.dev, self.accel_t_var.get(), self.decel_t_var.get()))
+        self.accel_entry.bind('<Return>',lambda event: self._write_ad_time())
+        self.decel_entry.bind('<Return>',lambda event: self._write_ad_time())
 
         ## direction radio buttons
         self.operation_frame = ttk.Frame(tab)
@@ -259,27 +234,12 @@ class InverterApp:
         self.timewin_entry = ttk.Entry(timewin_frame, textvariable=self.time_window_var, width=10)
         self.timewin_entry.grid(row=0, column=1, padx=5 )
 
-        def change_refreshrate(self):
-            ''' set borders for valid refresh rate. Values might debatable'''
-            t_suggest = self.upd_interval_entvar.get() 
-            if t_suggest >= 0.05 :
-                if t_suggest <= 1000:
-                    self.upd_interval = t_suggest * 1000
-                else:
-                    self.upd_interval_entvar.set(self.upd_interval/1000)
-                    print("Update rate too big. Maximum is 10 s. Reset to last value.")
-            else:
-                self.upd_interval_entvar.set(self.upd_interval/1000)
-                print("Update rate too small. Minimum is 0.05 s. Reset to last value.")
-        
-
         # visualize refresh rate entry
-        self.upd_interval_entvar = tk.DoubleVar(value=0.5) # int of monitor refresh rate in ms
-        self.upd_interval = self.upd_interval_entvar.get() * 1000
+        self.upd_interval_entvar = tk.DoubleVar(value=0.5) # float of monitor refresh rate in seconds
         ttk.Label(timewin_frame, text="update interval (s)").grid(row=1, column=0, padx=5, sticky='e')
         self.updint_entry = ttk.Entry(timewin_frame, textvariable=self.upd_interval_entvar, width=10)
         self.updint_entry.grid(row=1,column=1, padx=5)
-        self.updint_entry.bind('<Return>',lambda event: change_refreshrate(self))
+        self.updint_entry.bind('<Return>',lambda event: self._change_refreshrate())
 
 
         # set values to be measured, init with dummy value
@@ -321,16 +281,28 @@ class InverterApp:
         
         # set frequency to 0 and double check
         self.dev.write_freq(0)
-        self.speed_var.set(self.dev.read_control_data(0)/100)
+        freq_val = self.dev.read_control_data(0)
+        if freq_val is not None:
+            self.speed_var.set(freq_val/100)
+        else:
+            print("Warning: Could not read initial frequency value")
 
-        # set direction to forw 
+        # set direction to forward
         self.direction_var.set('forward')
         capp.write_direction(self.dev,'forward')
 
         # set acc/dec-time and stop-mode as read
-        self.accel_t_var.set(self.dev.read_function_data(14)/10)
-        self.decel_t_var.set(self.dev.read_function_data(15)/10)
-        self.stop_mode_state.set(stop_mode_list[self.dev.read_function_data(26)])
+        accel_val = self.dev.read_function_data(14)
+        if accel_val is not None:
+            self.accel_t_var.set(accel_val/10)
+        
+        decel_val = self.dev.read_function_data(15)
+        if decel_val is not None:
+            self.decel_t_var.set(decel_val/10)
+        
+        stop_mode_val = self.dev.read_function_data(26)
+        if stop_mode_val is not None and stop_mode_val < len(stop_mode_list):
+            self.stop_mode_state.set(stop_mode_list[stop_mode_val])
 
         # init additional visualization elements
         self.toggle_control_state()
@@ -462,10 +434,15 @@ class InverterApp:
                 # get settings from dict (in misc.py)
                 num, unit, scale = meas_func_dict[label]
                 # read current value under respect to the scale
-                cur_val = float(self.dev.read_control_data(num)) * scale
-                # add and set values
-                self.meas_lists[label].append(cur_val)
-                self.lines[label].set_data(self.meas_lists["times"], self.meas_lists[label])
+                val = self.dev.read_control_data(num)
+                if val is not None:
+                    cur_val = float(val) * scale
+                    self.meas_lists[label].append(cur_val)
+                    self.lines[label].set_data(self.meas_lists["times"], self.meas_lists[label])
+                else:
+                    # use last value if read fails
+                    if self.meas_lists[label]:
+                        self.meas_lists[label].append(self.meas_lists[label][-1])
 
             # read time window
             try:
@@ -494,10 +471,81 @@ class InverterApp:
 
     ''' toggle methods '''
 
+    def speed_change_delay(self):
+        ''' cancel previous speed write and schedule new one with 50ms delay '''
+        if self.speed_write_after_id:
+            self.speedcon_frame.after_cancel(self.speed_write_after_id)
+        self.speed_write_after_id = self.speedcon_frame.after(50, lambda: capp.write_speed(self.dev, self.speed_var.get()))
+
+    def _select_curve_file(self):
+        ''' open file dialog and set curve file path '''
+        filetypes = (('csv files', '*.csv'),('text files', '*.txt'))
+        filename_full = filedialog.askopenfilename(title='Select Curve File', initialdir='./data/', filetypes=filetypes)
+        if filename_full:
+            filename_list = filename_full.split("/")
+            self.curve_file_name.set(filename_full)
+            self.curve_short_name.set("/".join(filename_list[-3:]))
+
+    def _run_curve_file(self):
+        ''' read curve file and start execution '''
+        if self.curve_file_name.get() == "-":
+            print("No file selected, no curve run started.")
+            return
+        
+        header, content = capp.read_curve_file(self.curve_file_name.get())
+        if content is None or len(content) == 0:
+            print("Curve file is empty or could not be loaded.")
+            return
+            
+        if content[0] != [0.0, 0.0]: 
+            print("Curve does not start at 0, 0. Might lead to irregularities.")
+
+        print(header)
+        print(content)
+
+        # set state to prevent other operations
+        self.run_active_state = True
+        self.toggle_control_state()
+        
+        def curve_done_callback():
+            self.run_active_state = False
+            self.toggle_control_state()
+            print("Curve execution finished.")
+        
+        # run curve and call callback when done
+        th = capp.run_curve(self.dev, content)
+        def wait_for_thread():
+            th.join()
+            curve_done_callback()
+        self.root.after(100, lambda: threading.Thread(target=wait_for_thread, daemon=True).start())
+
+    def _write_ad_time(self):
+        ''' wrapper to write acceleration/deceleration time '''
+        capp.write_ad_time(self.dev, self.accel_t_var.get(), self.decel_t_var.get())
+
+    def _change_refreshrate(self):
+        ''' validate and set refresh rate for monitoring '''
+        t_suggest = self.upd_interval_entvar.get() 
+        if t_suggest >= 0.05:
+            if t_suggest <= 1000:
+                # valid value, no action needed
+                pass
+            else:
+                self.upd_interval_entvar.set(1.0)  # reset to 1 second
+                print("Update rate too big. Maximum is 1000 s. Reset to 1.0 s.")
+        else:
+            self.upd_interval_entvar.set(0.05)  # reset to minimum
+            print("Update rate too small. Minimum is 0.05 s. Reset to 0.05 s.")
+
     def confirm_speed_entry(self):
         ''' if speed is locally set in entry field '''
-        self.speed_var.set(self.speed_entry.get())
-        capp.write_speed(self.dev, float(self.speed_entry.get()))
+        try:
+            self.speed_var.set(self.speed_entry.get())
+            capp.write_speed(self.dev, float(self.speed_entry.get()))
+        except ValueError:
+            print("Invalid speed entry. Please enter a valid number.")
+            self.speed_entry.delete(0, tk.END)
+            self.speed_entry.insert(0, "0")
 
     def toggle_control_state(self):
         ''' set control element state (disabled/grey or enabled) according to connection state'''
